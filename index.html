@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora API - Exercício 3</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; padding-top: 50px; background: #f0f2f5; }
+        .box { background: white; padding: 25px; border-radius: 12px; shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; text-align: center; border: 1px solid #ddd; }
+        input, select, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: #1a73e8; color: white; font-weight: bold; cursor: pointer; border: none; }
+        button:hover { background: #1557b0; }
+        #res { margin-top: 15px; font-weight: bold; color: #1a73e8; min-height: 20px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h3>Calculadora Unilago</h3>
+        <input type="number" id="n1" placeholder="Número 1">
+        <input type="number" id="n2" placeholder="Número 2">
+        <select id="op">
+            <option value="somar">Somar (+)</option>
+            <option value="subtrair">Subtrair (-)</option>
+            <option value="multiplicar">Multiplicar (*)</option>
+            <option value="dividir">Dividir (/)</option>
+            <option value="potencia">Potência (^)</option>
+            <option value="raiz">Raiz (√ do Num 1)</option>
+        </select>
+        <button onclick="calcular()">CALCULAR</button>
+        <div id="res">Resultado: -</div>
+    </div>
+
+    <script>
+        async function calcular() {
+            const n1 = document.getElementById('n1').value;
+            const n2 = document.getElementById('n2').value;
+            const op = document.getElementById('op').value;
+            const resDiv = document.getElementById('res');
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/${op}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({numero1: parseFloat(n1), numero2: parseFloat(n2) || 0})
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    resDiv.style.color = "#1a73e8";
+                    resDiv.innerText = "Resultado: " + data.resultado;
+                } else {
+                    resDiv.style.color = "red";
+                    resDiv.innerText = "Erro: " + data.detail;
+                }
+            } catch (e) {
+                resDiv.style.color = "red";
+                resDiv.innerText = "Erro: API desligada!";
+            }
+        }
+    </script>
+</body>
+</html>
